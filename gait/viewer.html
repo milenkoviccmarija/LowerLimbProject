@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="sr-Latn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocoD · Završni test</title>
+<style>
+:root {color-scheme:light dark; --bg:#f4f7f8; --paper:white; --ink:#163047; --muted:#536674; --edge:#d8e1e6; --accent:#04736b; --flag:#bf432b}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1923;--paper:#172532;--ink:#e1eff8;--muted:#adc1cf;--edge:#3b5163;--accent:#73dac6;--flag:#ff9869}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:0 auto;padding:clamp(16px,4vw,48px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+strong{color:var(--accent);font-size:13px;letter-spacing:.08em}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:6px 0 20px}
+section{border:1px solid var(--edge);border-radius:14px;padding:clamp(12px,3vw,28px);background:var(--paper)}
+#filters{display:grid;grid-template-columns:1fr 1.45fr 2fr;gap:12px}
+label,small,footer,summary{font-size:13px;color:var(--muted)}
+select{color:var(--ink);width:100%;margin-top:5px;border:1px solid var(--edge);background:var(--paper);border-radius:6px;padding:10px 6px;font-size:15px}
+label{min-width:0}
+#legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;margin:22px 0}
+#legend span:before{content:"";display:inline-block;width:11px;height:11px;background:var(--color);border-radius:2px;margin-right:6px}
+#plot{position:relative;margin-left:74px;cursor:crosshair}
+#graph{display:block;width:100%;height:208px;overflow:visible}
+#axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+input{margin:0;width:100%;accent-color:var(--accent);height:32px}
+#details{display:grid;grid-template-columns:1fr 1.5fr 1.5fr 1fr;gap:12px;margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--edge)}
+b{font-size:17px;font-weight:600;display:block}
+#event{margin:12px 0 0;font-size:14px;color:var(--muted)}
+footer{margin:16px 0}a{color:var(--accent)}
+@media(max-width:640px){#filters,#details{grid-template-columns:1fr 1fr}#filters label:last-child{grid-column:1/-1}select{font-size:16px}input{height:44px}}
+</style>
+<main>
+<header><strong>LOCOD &nbsp; / &nbsp; ANALIZA HODA</strong><small id="scope"></small></header>
+<h1>Oznake i odluke na novim osobama</h1>
+<section>
+<div id="filters">
+<label>Ispitanik<select id="person"></select></label>
+<label>Vrsta snimka<select id="activity"></select></label>
+<label>Snimak<select id="trial"></select></label>
+</div>
+<div id="legend"></div>
+<div id="plot">
+<svg id="graph" role="img" aria-label="Oznake i odluke, greške i nagib tokom snimka"></svg>
+<div id="axis"></div>
+<input id="cursor" type="range" min="0" step="1" aria-label="Izabrani trenutak snimka">
+</div>
+<div id="details" aria-live="polite"></div>
+<p id="event"></p>
+</section>
+<footer>Pomeraj klizač za pojedinačne odluke. Trouglovi su potvrđeni počeci prelaza. Isprekidana linija označava zadati nagib, a puna procenu.
+Sigurnost se odnosi na pet načina hoda. Odluke sa skorom ispod 75% tokom procenjenog hoda označene su kao nesigurne.
+Podaci potiču iz skupa <a href="https://doi.org/10.17632/fcgm3chfff.1">Camargo i saradnici</a> (CC BY 4.0).
+</footer>
+</main>
+<script>
+"use strict";
+const data=/*INSERT_DATA*/;
+const el=id=>document.getElementById(id);
+const person=el("person"),activity=el("activity"),trial=el("trial"),cursor=el("cursor"),graph=el("graph");
+const records=data.clips.map(c=>({...c,parts:c.key.split("/")}));
+const unique=values=>Array.from(new Set(values));
+const fmt=(x,n=2)=>x.toFixed(n).replace(".",",");
+const angle=x=>x===null?"":(" · "+fmt(x,1)+"°");
+const types={ramp:"Rampa",stair:"Stepenice",levelground:"Ravno"};
+let clip,width;
+function options(select,values,names){
+  select.replaceChildren(...values.map((x,i)=>new Option(names?names[i]:x,x)));
+}
+const people=unique(records.map(c=>c.parts[0]));
+el("scope").textContent="Završni test · "+people.join(", ")+" · "+records.length+" snimaka";
+el("legend").innerHTML=data.names.map((label,i)=>'<span style="--color:'+data.colors[i]+'">'+label+'</span>').join("");
+options(person,people);
+person.value=people[people.length-1];
+function activities(){
+  const kinds=unique(records.filter(c=>c.parts[0]===person.value).map(c=>c.parts[2]));
+  options(activity,kinds,kinds.map(a=>types[a]));
+  if(kinds.includes("ramp"))activity.value="ramp";
+  trials();
+}
+function trials(){
+  const list=records.filter(c=>c.parts[0]===person.value&&c.parts[2]===activity.value);
+  options(trial,list.map(c=>c.key),list.map(c=>c.parts[3]));
+  const first=list.find(c=>c.parts[3].toLowerCase().startsWith("ramp_3_l_"));
+  if(first)trial.value=first.key;
+  selectClip();
+}
+function selectClip(){
+  clip=records.find(c=>c.key===trial.value);
+  cursor.max=clip.truth.length-1;
+  cursor.value=Math.floor(clip.truth.length/4);
+  draw();
+}
+function at(i){return fmt(clip.start+i*data.step,3)+" s"}
+function x(i){return (i+0.5)*width/clip.truth.length}
+function draw(){
+  const n=clip.truth.length;
+  width=graph.getBoundingClientRect().width;
+  const dx=width/n;
+  let svg="";
+  function label(text,y){
+    svg+='<text x="-9" y="'+y+'" text-anchor="end" font-size="12" fill="currentColor">'+text+'</text>';
+  }
+  function rect(i,y,h,color){
+    svg+='<rect x="'+i*dx+'" y="'+y+'" width="'+(dx+.1)+'" height="'+h+'" fill="'+color+'"/>';
+  }
+  label("Oznaka",36);label("Odluka",68);label("Razlika",91);
+  for(let i=0;i<n;i++){
+    rect(i,18,27,data.colors[clip.truth[i]]);
+    rect(i,50,27,data.colors[clip.decision[i]]);
+    if(clip.truth[i]!==clip.decision[i])rect(i,84,6,"var(--flag)");
+  }
+  for(const i of clip.events)svg+='<path d="M'+x(i)+' 15 l-5 -9 h10 Z" fill="var(--flag)"/>';
+  for(const v of [20,0,-20]){
+    const y=155-2*v;
+    label(v+"°",y+4);
+    svg+='<path d="M0 '+y+'H'+width+'" stroke="var(--edge)"/>';
+  }
+  for(const [series,reference] of [[clip.slope,false],[clip.target,true]]){
+    let path="";
+    series.forEach((v,i)=>{
+      if(v===null)return;
+      const y=155-2*v;
+      path+=(i===0||series[i-1]===null?"M":"L")+i*dx+" "+y+"H"+(i+1)*dx;
+    });
+    if(path)svg+='<path d="'+path+'" fill="none" '+(reference?'stroke="currentColor" stroke-dasharray="5 4" stroke-width="1.5"':'stroke="var(--accent)" stroke-width="3"')+'/>';
+  }
+  graph.innerHTML=svg+'<line id="line" y1="0" y2="206" stroke="currentColor" stroke-width="1.5"/>';
+  el("axis").innerHTML="<span>"+at(0)+"</span><span>"+at(n-1)+"</span>";
+  el("event").textContent="Potvrđeni počeci prelaza · "+(clip.events.map(at).join("  /  ")||"nema");
+  inspect();
+}
+function inspect(){
+  const i=Number(cursor.value);
+  for(const key of ["x1","x2"])el("line").setAttribute(key,x(i));
+  const conf=Number(clip.decision[i])<5||clip.decision[i]==="7"?fmt(clip.confidence[i]/10,1)+"%":"—";
+  const details=[["Vreme",at(i)],["Oznaka",data.names[clip.truth[i]]+angle(clip.target[i])],
+    ["Odluka",data.names[clip.decision[i]]+angle(clip.slope[i])],["Sigurnost",conf]];
+  el("details").innerHTML=details.map(([key,v])=>"<div><small>"+key+"</small><b>"+v+"</b></div>").join("");
+}
+person.onchange=activities;
+activity.onchange=trials;
+trial.onchange=selectClip;
+cursor.oninput=inspect;
+graph.onclick=e=>{
+  cursor.value=Math.floor((e.clientX-graph.getBoundingClientRect().left)*clip.truth.length/width);
+  inspect();
+};
+window.addEventListener("resize",draw);
+activities();
+</script>
+</html>

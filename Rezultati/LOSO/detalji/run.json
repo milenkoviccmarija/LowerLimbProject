@@ -1,0 +1,75 @@
+{
+  "subjects": [
+    "AB06",
+    "AB07",
+    "AB08",
+    "AB09",
+    "AB10",
+    "AB11",
+    "AB12",
+    "AB13",
+    "AB14"
+  ],
+  "profiles": [
+    "full",
+    "thigh",
+    "baseline",
+    "pair",
+    "offline"
+  ],
+  "protocol": "loso",
+  "seed": 42,
+  "hz": 200,
+  "window_samples": 240,
+  "step_samples": 20,
+  "cutoff_hz": 15,
+  "confidence_threshold": 0.75,
+  "sensors": {
+    "full": [
+      "thigh",
+      "shank",
+      "foot"
+    ],
+    "thigh": [
+      "thigh"
+    ],
+    "baseline": [
+      "thigh"
+    ],
+    "pair": [
+      "thigh",
+      "shank"
+    ],
+    "offline": [
+      "thigh",
+      "shank",
+      "foot"
+    ]
+  },
+  "code_sha256": {
+    "data.py": "178836708d51a8f2d1f059689234ffeed178d7cda18c3f3a24aa1ecb1ff4f43a",
+    "experiment.py": "a1c9d68ae6c08b12b237f89b3acb54875901c6107611b819a768fd613108d73c",
+    "model.py": "168835054fc24be1ce735249879d55e3c35f04852efe30b794e34b1bbe770d46"
+  },
+  "python": "3.13.13",
+  "packages": {
+    "mat-io": "1.0.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.0.3",
+    "pyarrow": "25.0.1",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.9"
+  },
+  "history": true,
+  "transition_confirmation_windows": 3,
+  "event_tolerance_s": 0.5,
+  "report_code_sha256": {
+    "angles.py": "d280ce572a27a84918e655336daedbcd4ce00ed2182be0ea343f4efe5c58557a",
+    "metrics.py": "47e3748a4d80b9deb985635c341faa5c1c294fc020afe28b7acf38707ca3e18b",
+    "plot.py": "38e1f4245ae49107082b7ffa1a220a1188ad4cb87ec79d2aae49b7fa37998db0",
+    "context.py": "76b968da26da6d4af31b30f6e0b51a452e1defba9749f3a94aef87fe53340fb2",
+    "report.py": "fbd2348fa4d5ad2a4d994c3f5c1411731ad55b55890a7c05c22b4c294b2cf716"
+  }
+}

@@ -1,112 +1,46 @@
-# Intelligent Prosthetic Knee Project
+# LocoD · Analiza hoda
 
-This project uses the AB06 dataset and the *Novel Feature Extraction and Locomotion Mode Classification Using Intelligent Lower-Limb Prosthesis* paper (Machines, 2023) as the main reference.
+**[Pregledaj svih 388 proba završnog testa](Rezultati/Zavrsni_test/pregled.html)** · [Spisak ispitanika](Ispitanici/spisak.csv) · [Metodologija](Rezultati/metodologija.md)
 
-## Processing Pipeline
+LocoD koristi senzore na butini, potkolenici i stopalu. Prepoznaje hod po ravnom, uspon i silazak na rampi i stepenicama. Na rampi procenjuje i nagib.
 
-1. **Dataset Indexing** — `build_dataset_index.py`  
-   Indexes MATLAB trial files and identifies available data modalities.
+## Rezultati
 
-2. **MATLAB Data Export** — `export_ab06_modalities.py`  
-   Exports MATLAB tables into Parquet files for Python processing.
+| Izveštaj | Ustaljeni hod | Sva stanja | Greška nagiba (MAE) | F1 početka prelaza |
+|---|---:|---:|---:|---:|
+| [Završni test na 3 nove osobe](Rezultati/Zavrsni_test/izvestaj.md) | 98,17% | 84,24% | 1,39° | 0,710 |
+| [Poređenje senzora na 9 osoba (LOSO)](Rezultati/LOSO/izvestaj.md) | 96,22% | 81,36% | 1,26° | 0,664 |
 
-3. **Baseline ML Dataset** — `build_ab06_ml_datasets.py`  
-   Extracts window-based statistical features from IMU and force-plate signals.
+Svaka osoba ima jednaku težinu. Tačnost za svih sedam stanja uključuje prelaze i ostale aktivnosti. Na završnom testu pada na 83,68% kada se i uzdržavanje od odluke računa kao greška.
+Najveće ograničenje je 5,45 lažnih početaka prelaza u minutu. Istraživanje je sprovedeno u laboratoriji, bez validacije za upravljanje protezom.
 
-4. **Paper Input Dataset** — `build_ab06_paper_input_dataset.py`  
-   Prepares sample-level data for six locomotion modes: `ST`, `LW`, `SA`, `SD`, `RA`, and `RD`.
+## Ispitanici
 
-5. **Feature Extraction** — `build_ab06_paper_features.py`  
-   Generates `TPDS`, `KAT`, `CPO`, and `GRFPV` feature groups.
+| Grupa | Oznake | Uparene probe | Namena |
+|---|---|---:|---|
+| [Obuka](Ispitanici/Obuka) | AB06–AB14 | 1.236 | Izbor i obuka modela |
+| [Završni test](Ispitanici/Zavrsni_test) | AB15–AB17 | 388 | Nezavisna provera |
+| [Dodatni](Ispitanici/Dodatni) | AB18–AB21 | 548 | Sačuvani za buduće analize |
 
-6. **Classifier Input Generation** — `build_paper_classifier_inputs.py`  
-   Converts extracted features into probability-based classifier inputs.
+Lokalno je dostupno 16 od 22 ispitanika iz studije. Originalni fajl `AB001.mat` je izdvojen u `Ispitanici/Ostalo` i ne ulazi u analizu.
 
-7. **Feature Visualization** — `plot_ab06_paper_feature_distributions.py`  
-   Generates feature-distribution plots and parameter summaries.
+## Pokretanje
 
-## Data
+Za pregled rezultata otvori `Rezultati/Zavrsni_test/pregled.html` u pregledaču. Za analizu iz glavnog foldera koristi Python 3.13 i [loco.py](loco.py). Na novom računaru prvo pokreni `python3 -m pip install -r requirements.txt`.
 
-The pipeline currently uses the `AB06/` dataset.
-
-## Feature Extraction
-
-The feature extraction pipeline combines IMU signals, force-plate measurements, and gait-cycle information to generate four feature groups: `TPDS`, `KAT`, `CPO`, and `GRFPV`.
-
-### 1. Input Signals
-
-For each trial, the pipeline processes:
-
-- `imu` — thigh and shank sensor measurements
-- `fp` — ground reaction force measurements
-- `conditions` — locomotion mode labels
-- `gcLeft` / `gcRight` — gait-cycle information
-
-The paper-specific pipeline uses IMU-derived angles rather than `gon` or `ik` signals.
-
-### 2. Angle Estimation
-
-Thigh and shank angles are estimated from accelerometer measurements:
-
-- `theta_t` — thigh pitch from `thigh_Accel_X/Y/Z`
-- `theta_s` — shank pitch from `shank_Accel_X/Y/Z`
-- `dot_theta_t` — rate of change of the thigh angle
-- `theta_k` — estimated knee angle, calculated as:
-
-```text
-theta_k = theta_s - theta_t
+```bash
+python3 loco.py predict Ispitanici/Zavrsni_test/AB17/11_11_2018/ramp/imu/ramp_3_l_01_01.mat
 ```
 
-### 3. Gait-Cycle Segmentation
+Izveštaj za jedan snimak se čuva u `Rezultati/Analize`. Kod obrade je u [gait](gait), a obučeni modeli u [Modeli](Modeli).
 
-The `HeelStrike` signal from `gcLeft` or `gcRight` represents gait-cycle progression from 0% to 100%. A transition from approximately 100% back to 0% indicates the beginning of a new cycle.
+| Komanda | Šta radi |
+|---|---|
+| `python3 loco.py holdout` | Ponavlja završni test sa sačuvanim modelima |
+| `python3 loco.py report` | Obnavlja LOSO izveštaj iz sačuvanih predikcija |
+| `python3 loco.py run --holdout Ispitanici/Zavrsni_test` | Ponovo obučava modele i zamenjuje modele i oba izveštaja |
+| `python3 -m unittest discover -s tests` | Proverava kod |
 
-This segmentation allows the signals to be processed and normalized across individual gait cycles.
+Za prenos kopiraj ceo folder projekta. Sirovi snimci, modeli i predikcije u formatu Parquet čuvaju se lokalno van Gita.
 
-### 4. Feature Groups
-
-**TPDS — Thigh Phase Diagram**
-
-Describes thigh motion using the normalized thigh angle and its angular velocity. The phase angle is calculated as:
-
-```text
-phi_new = atan2(dot_theta_t_stn, theta_t_tn) + pi
-```
-
-Features:
-- `theta_t_tn`
-- `dot_theta_t_stn`
-- `phi_new`
-
-**KAT — Knee Angle Trajectory**
-
-Describes knee motion throughout the gait cycle. The estimated knee angle is smoothed and normalized to produce:
-
-- `theta_k_sn`
-
-**CPO — Center-Point Offset**
-
-Describes the displacement of the normalized thigh phase diagram using:
-
-- `beta_x`
-- `beta_y`
-
-**GRFPV — Ground Reaction Force Peak Values**
-
-Uses vertical force-plate measurements during the stance phase. The stance phase is divided into two portions, and the corresponding force peaks are extracted:
-
-- `Ghp` — peak from the first portion of stance
-- `Gtp` — peak from the second portion of stance
-
-### 5. Standing Mode
-
-The `ST` (standing) mode is handled separately because it does not contain a regular gait cycle. Instead of the gait-cycle-based `TPDS`, `KAT`, and `CPO` features, the pipeline uses `dynamic_trend` and `GRFPV`.
-
-### Feature Summary
-
-| Feature group | Main purpose | Output features |
-|---|---|---|
-| `TPDS` | Thigh motion pattern | `theta_t_tn`, `dot_theta_t_stn`, `phi_new` |
-| `KAT` | Knee angle trajectory | `theta_k_sn` |
-| `CPO` | Phase-diagram displacement | `beta_x`, `beta_y` |
-| `GRFPV` | Ground reaction force peaks | `Gtp`, `Ghp` |
+Podaci su izdvojeni iz skupa Camargo ([prvi deo](https://doi.org/10.17632/fcgm3chfff.1), [drugi deo](https://doi.org/10.17632/k9kvm5tn3f.1)) pod licencom [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
