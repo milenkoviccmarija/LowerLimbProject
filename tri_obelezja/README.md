@@ -10,6 +10,7 @@ U direktorijumu `tri_obelezja/Rezultati` nalaze se sledeći rezultati.
 
 | Fajl | Šta prikazuje |
 |---|---|
+| [Dijagrami TPDS, KAT i CPO](Rezultati/README.md#dijagrami-obeležja) | Poređenje pet načina hoda sa prosekom za svaku od 16 osoba. |
 | `prosek.csv`, `ispitanici.csv` | Tačnost, balansiranu tačnost, makro F1, pokrivenost i odziv po klasi. U proseku svaka osoba ima istu težinu. |
 | `smerovi.csv`, `rampe.csv` | Zamene smera i greške na pojedinim nagibima. Kolone sa sufiksom pct daju procente, ostale stope su od 0 do 1. |
 | `kalibracija.csv` | Naknadnu proveru izbora ose po jednom izdvojenom snimku za svaku osobu. |
@@ -46,6 +47,16 @@ Naknadna provera koristi zasebnu probu za izbor ose pre primene zajedničkog mod
 ```bash
 python3 -m tri_obelezja.predikcija Ispitanici/Dodatni/AB21/01_27_2019/ramp/imu/ramp_1_l_01_01.mat --kalibracija Ispitanici/Dodatni/AB21/01_27_2019/levelground/imu/levelground_ccw_fast_01_01.mat --out tri_obelezja/Rezultati/primer_AB21
 ```
+
+## Crtanje dijagrama
+
+Iz korena projekta pokreni sledeću komandu. Ona čita sačuvane proseke iz tabela `faze.csv` i `centri.csv` i pravi tri PNG slike u [folderu dijagrama](Rezultati/dijagrami/). Za ovaj korak dovoljni su CSV fajlovi.
+
+```bash
+python3 -m tri_obelezja.dijagrami
+```
+
+Opcija `--pdf` dodatno spaja slike u lokalni dokument `output/pdf/TPDS_KAT_CPO.pdf`. Za ponovni proračun proseka iz putanja dodaj `--obnovi` posle izvršavanja modula `tri_obelezja.izvoz`.
 
 ## Ponavljanje analize
 

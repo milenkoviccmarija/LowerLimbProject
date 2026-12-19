@@ -9,6 +9,10 @@ Dva istraživačka projekta koriste isti skup snimaka hoda [Camargo i sar.](http
 
 Poređenje obuhvata istih 51.738 odluka na AB15 do AB21. Svaka osoba ima jednaku težinu. Za LocoD je dostupan i [prvobitni test na tri osobe](project_locoD/Rezultati/Zavrsni_test/izvestaj.md). Na novim snimcima poznatih osoba model sa tri grupe obeležja postiže 96,47%. [Tabela rezultata](tri_obelezja/Rezultati/prosek.csv) razdvaja ove provere.
 
+## Dijagrami za pet načina hoda
+
+[TPDS](tri_obelezja/Rezultati/dijagrami/TPDS.png) prikazuje faznu putanju butine, [KAT](tri_obelezja/Rezultati/dijagrami/KAT.png) promenu ugla kolena kroz korak, a [CPO](tri_obelezja/Rezultati/dijagrami/CPO.png) pomeraj centra putanje. [Slike sa objašnjenjima](tri_obelezja/Rezultati/README.md#dijagrami-obeležja) prikazuju podatke svih 16 ispitanika. Za [ponovno crtanje](tri_obelezja/README.md#crtanje-dijagrama) dovoljne su dve CSV tabele iz repozitorijuma.
+
 ## Pokretanje
 
 Sve komande iz oba uputstva pokreću se iz ovog foldera. Potreban je Python 3.13. Testovi rade bez snimaka i obučenih modela.
