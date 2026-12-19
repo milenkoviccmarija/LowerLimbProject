@@ -28,6 +28,8 @@ Lokalno je dostupno 16 od 22 ispitanika iz studije. Originalni fajl `AB001.mat` 
 
 Za pregled rezultata otvori `Rezultati/Zavrsni_test/pregled.html` u pregledaču. Za analizu iz [zajedničkog korena](../README.md) koristi Python 3.13 i [loco.py](loco.py). Na novom računaru prvo pokreni `python3 -m pip install -r requirements.txt`.
 
+Primer predikcije zahteva lokalne modele i snimak AB17. Ako je repozitorijum tek preuzet, [pripremi snimke](../README.md#podaci-i-obuka) i pokreni `python3 project_locoD/loco.py run` za obuku.
+
 ```bash
 python3 project_locoD/loco.py predict Ispitanici/Zavrsni_test/AB17/11_11_2018/ramp/imu/ramp_3_l_01_01.mat
 ```

@@ -38,7 +38,10 @@ def main():
     if args.kalibracija and args.model != 'zajednicki':
         parser.error('Kalibracija je ispitana samo sa zajedničkim modelom.')
     # Učitavati samo modele od poverenja.
-    model = joblib.load(OUT/'modeli'/f'{args.model}.joblib')
+    model_path = OUT/'modeli'/f'{args.model}.joblib'
+    if not model_path.is_file():
+        parser.error(f'Nedostaje obučeni model {model_path.name}. Pogledaj odeljak "Ponavljanje analize" u tri_obelezja/README.md.')
+    model = joblib.load(model_path)
     extra = OUT/'modeli'/f'{args.model}_15.joblib'
     if extra.exists():
         model['svm15'] = joblib.load(extra)
@@ -52,7 +55,7 @@ def main():
         print('Osa iz kalibracije:',axis)
         imu = rotate(imu,axis)
     frame, traces = analyze(imu, model)
-    dest = args.out or OUT/'primer'/args.imu.stem
+    dest = args.out or OUT/'Analize'/args.model/args.imu.stem
     dest.mkdir(exist_ok=True, parents=True)
     frame.to_csv(dest/'odluke.csv', index=False, float_format='%.9g')
     traces.to_csv(dest/'putanje.csv', index=False, float_format='%.9g')

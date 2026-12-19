@@ -33,10 +33,16 @@
 /tri_obelezja/Rezultati/podaci/
 /tri_obelezja/Rezultati/obelezja/
 /tri_obelezja/Rezultati/ponovljeni_test/
+/tri_obelezja/Rezultati/Analize/
 /tri_obelezja/Rezultati/primer_AB21/
 /tri_obelezja/Rezultati/detalji/ose_AB*.csv
 /project_locoD/Rezultati/Analize/
 /project_locoD/Rezultati/Eksperiment/
+
+# Lokalne kopije istih LOSO tabela. U Gitu su splits_baseline.csv i confusion_full.csv.
+/project_locoD/Rezultati/LOSO/detalji/splits_pair.csv
+/project_locoD/Rezultati/LOSO/detalji/splits_offline.csv
+/project_locoD/Rezultati/LOSO/detalji/confusion_history.csv
 
 # Lokalno okruženje i privremeni fajlovi
 .DS_Store

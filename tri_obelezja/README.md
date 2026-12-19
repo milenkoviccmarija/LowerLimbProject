@@ -32,7 +32,7 @@ U radu je izmereno 99,16% za personalizovani klasifikator. Pojedine zamene smera
 
 ## Pokretanje
 
-Komande se pokreću iz korena projekta sa Python-om 3.13. Za upotrebu postojećih modela potreban je samo IMU snimak sa odgovarajućim kanalima na 200 Hz. Koristiti samo pouzdane Joblib fajlove. Primer zajedničkog modela koristi osobu izvan obuke.
+Komande se pokreću iz korena projekta sa Python-om 3.13. Testovi i dijagrami rade bez snimaka i modela. Za predikciju su potrebni IMU snimak na 200 Hz i lokalno obučen model. U novoj kopiji repozitorijuma prvo [pripremi podatke i obuči model](#ponavljanje-analize). Koristi samo pouzdane Joblib fajlove.
 
 ```bash
 python3 -m pip install -r requirements.txt
@@ -41,6 +41,8 @@ python3 -m tri_obelezja.predikcija Ispitanici/Zavrsni_test/AB17/11_11_2018/ramp/
 ```
 
 Za novi snimak poznate osobe može se dodati `--model AB17` i drugi izlazni direktorijum preko `--out`. Kolona ann je klasa neuronske mreže, confidence je njen najveći izlaz, svm je odluka proširenog modela, a svm15 se daje za lične modele. Primenom sačuvanog ličnog modela na već viđene probe ne mogu se dobiti merodavni rezultati. Za njih su merodavne sačuvane test odluke.
+
+Nove predikcije se podrazumevano čuvaju u `tri_obelezja/Rezultati/Analize/<model>/<naziv_snimka>/`, van Gita. Sačuvani primer AB17 u folderu `primer/` ostaje nepromenjen. Ako različite probe imaju isti naziv, navedi zaseban direktorijum preko `--out`.
 
 Naknadna provera koristi zasebnu probu za izbor ose pre primene zajedničkog modela.
 
