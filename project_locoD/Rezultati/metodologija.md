@@ -8,7 +8,7 @@ modela su deo istraživačkog poređenja.
 
 ## Obuhvat podataka
 
-[Spisak ispitanika](../Ispitanici/spisak.csv) obuhvata 2.172 para IMU signala i oznaka za hod po ravnom, rampe i stepenice. U obuci i završnoj proveri korišćene su 1.624 probe. Dodatnih 548 proba (AB18–AB21) ostaje izvan analize.
+[Spisak ispitanika](../../Ispitanici/spisak.csv) obuhvata 2.172 para IMU signala i oznaka za hod po ravnom, rampe i stepenice. U obuci i završnoj proveri korišćene su 1.624 probe. Dodatnih 548 proba (AB18–AB21) ostaje izvan analize.
 U lokalnom skupu nedostaju AB23, AB24 i AB25 iz [drugog dela](https://doi.org/10.17632/k9kvm5tn3f.1) i AB27, AB28 i AB30 iz [trećeg dela](https://doi.org/10.17632/jj3r5f9pnf.1).
 
 ## Od signala do odluke

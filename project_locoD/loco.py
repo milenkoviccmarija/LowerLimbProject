@@ -3,6 +3,7 @@ import argparse
 from importlib.metadata import version
 import json
 import os
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,19 +13,25 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 import joblib
 import numpy as np
 
-from gait.angles import unseen_angles
-from gait.context import apply_history, compare_history, history
-from gait.data import HOP, HZ, WIDTH, digest, discover, prepare, read_imu, windows
-from gait.experiment import evaluate
-from gait.holdout import holdout
-from gait.model import PROFILES, THRESHOLD, matrix, predict
-from gait.plot import trial_outputs
-from gait.report import report, trial_report
+# Podržani su i pokretanje fajla i pokretanje paketa iz zajedničkog korena.
+PROJECT = Path(__file__).resolve().parent
+ROOT = PROJECT.parent
+if not __package__:
+    sys.path.insert(0, str(ROOT))
 
-TRAIN = Path("Ispitanici/Obuka")
-TEST = Path("Ispitanici/Zavrsni_test")
-MODELS = Path("Modeli")
-REPORTS = Path("Rezultati")
+from project_locoD.gait.angles import unseen_angles
+from project_locoD.gait.context import apply_history, compare_history, history
+from project_locoD.gait.data import HOP, HZ, WIDTH, digest, discover, prepare, read_imu, windows
+from project_locoD.gait.experiment import evaluate
+from project_locoD.gait.holdout import holdout
+from project_locoD.gait.model import PROFILES, THRESHOLD, matrix, predict
+from project_locoD.gait.plot import trial_outputs
+from project_locoD.gait.report import report, trial_report
+
+TRAIN = ROOT / "Ispitanici/Obuka"
+TEST = ROOT / "Ispitanici/Zavrsni_test"
+MODELS = PROJECT / "Modeli"
+REPORTS = PROJECT / "Rezultati"
 BENCHMARK = ["full", "thigh", "baseline", "pair", "offline"]
 
 
@@ -32,7 +39,7 @@ def analyze(path, profile, model_dir, out):
     base = "full" if profile == "history" else profile
     model_path = model_dir / f"{base}.joblib"
     if not model_path.exists():
-        raise ValueError("Nedostaje obučeni model. Prvo pokreni python3 loco.py run.")
+        raise ValueError("Nedostaje obučeni model. Prvo pokreni python3 project_locoD/loco.py run.")
     # Only load joblib files trained locally or from a trusted source.
     model = joblib.load(model_path)
     if (model["hz"], model["width"], model["hop"], model["profile"], model["sklearn"]) != (

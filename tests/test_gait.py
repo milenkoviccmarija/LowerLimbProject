@@ -5,14 +5,14 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-import loco
-from gait.angles import angle_splits
-from gait.context import history
-from gait.data import SENSORS, channels, reference, windows
-from gait.experiment import inner_split, splits
-from gait.holdout import verify_independent
-from gait.metrics import confirmed_onsets, match_events, onsets, segments
-from gait.model import matrix, phase_features, smooth
+from project_locoD import loco
+from project_locoD.gait.angles import angle_splits
+from project_locoD.gait.context import history
+from project_locoD.gait.data import SENSORS, channels, reference, windows
+from project_locoD.gait.experiment import inner_split, splits
+from project_locoD.gait.holdout import verify_independent
+from project_locoD.gait.metrics import confirmed_onsets, match_events, onsets, segments
+from project_locoD.gait.model import matrix, phase_features, smooth
 
 
 def synthetic(n=800):
@@ -64,7 +64,7 @@ class GaitFeatures(unittest.TestCase):
         labels = ["walk", "rampascent", "rampdescent", "walk-stairascent", "stairascent"]
         info = dict(labels=pd.DataFrame({"Header": t, "Label": labels}), file=r"X:\a\ramp_2_l_01.mat",
                     rampIncline=7.795, labelError=np.zeros(3))
-        with patch("gait.data.matio.load_from_mat", return_value=info):
+        with patch("project_locoD.gait.data.matio.load_from_mat", return_value=info):
             source, _, target, angle = reference("source.mat", t)
             self.assertEqual(source, "ramp_2_l_01")
             self.assertEqual(target.tolist(), ["LW", "RA", "RD", "TRANS", "SA"])
@@ -121,13 +121,13 @@ class ProjectLayout(unittest.TestCase):
         with patch("sys.argv", ["loco.py", "run"]), patch.object(loco, "benchmark") as train:
             loco.main()
         roots, cache, out, models = train.call_args.args
-        self.assertEqual(roots, [Path("Ispitanici/Obuka")])
-        self.assertEqual((out, models), (Path("Rezultati"), Path("Modeli")))
+        self.assertEqual(roots, [Path(__file__).resolve().parents[1] / "Ispitanici/Obuka"])
+        self.assertEqual((out, models), (loco.PROJECT / "Rezultati", loco.PROJECT / "Modeli"))
         self.assertFalse(cache.exists())
         with patch("sys.argv", ["loco.py", "holdout"]), patch.object(loco, "holdout") as test:
             loco.main()
         roots, cache, source, target = test.call_args.args
-        self.assertEqual(roots, [Path("Ispitanici/Zavrsni_test")])
+        self.assertEqual(roots, [Path(__file__).resolve().parents[1] / "Ispitanici/Zavrsni_test"])
         self.assertEqual((source, target), (models, out / "Zavrsni_test"))
         self.assertFalse(cache.exists())
 

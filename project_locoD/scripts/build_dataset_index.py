@@ -20,7 +20,7 @@ from typing import Any
 import pandas as pd
 from scipy.io import loadmat
 
-DEFAULT_DATASET_ROOT = Path("AB06")
+DEFAULT_DATASET_ROOT = Path("Ispitanici/Obuka/AB06")
 DEFAULT_OUTPUT_CSV = Path("data/processed/ab06_trial_index.csv")
 
 # Redosled modaliteta koji se koristi za CSV kolone.
