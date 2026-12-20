@@ -4,6 +4,8 @@
 
 LocoD koristi senzore na butini, potkolenici i stopalu. Prepoznaje hod po ravnom, uspon i silazak na rampi i stepenicama. Na rampi procenjuje i nagib.
 
+Za odvojenu procenu okreta, kontakata pete, odizanja prstiju i ciklusa obe noge koristi [profil detaljno](../istrazivanje/README.md#analiza-jednog-snimka). Dostupni su [primer na AB17](../istrazivanje/Rezultati/primer/izvestaj.md) i [poređenje detektora](../istrazivanje/Rezultati/izvestaj.md). Tabela ispod prikazuje prvobitni profil `history`.
+
 ## Rezultati
 
 | Izveštaj | Ustaljeni hod | Sva stanja | Greška nagiba (MAE) | F1 početka prelaza |

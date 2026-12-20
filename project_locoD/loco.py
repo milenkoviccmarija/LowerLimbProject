@@ -35,8 +35,8 @@ REPORTS = PROJECT / "Rezultati"
 BENCHMARK = ["full", "thigh", "baseline", "pair", "offline"]
 
 
-def analyze(path, profile, model_dir, out):
-    base = "full" if profile == "history" else profile
+def analyze(path, profile, model_dir, out, events_model=None):
+    base = "full" if profile in ("history", "detaljno") else profile
     model_path = model_dir / f"{base}.joblib"
     if not model_path.exists():
         raise ValueError("Nedostaje obučeni model. Prvo pokreni python3 project_locoD/loco.py run.")
@@ -56,6 +56,15 @@ def analyze(path, profile, model_dir, out):
         extra = joblib.load(path_history)
         pred = apply_history(pred, extra, history(x, trial), trial)
         hashes[path_history.name] = digest(path_history)
+    if profile == "detaljno":
+        from istrazivanje.primena import apply
+        if not events_model or not events_model.is_file():
+            raise ValueError("Nedostaje model događaja. Pokreni python3 -m istrazivanje.")
+        events = joblib.load(events_model)
+        if list(events["subjects"]) != list(model["subjects"]):
+            raise ValueError("Različiti ispitanici za obuku modela.")
+        pred = apply(events, frame, x, pred, out)
+        hashes[events_model.name] = digest(events_model)
     pred.insert(0, "time_s", time[ends])
     pred = pred.drop(columns=["median_baseline", "ramp_magnitude"])
     intervals, events = trial_outputs(frame, pred, path.stem, out)
@@ -99,13 +108,18 @@ def main():
     refresh.add_argument("--roots", type=Path, nargs="+", default=[TRAIN])
     demo = sub.add_parser("predict", help="Analiziraj jedan IMU fajl bez oznaka")
     demo.add_argument("imu", type=Path)
-    demo.add_argument("--profile", choices=["thigh", "full", "history"], default="history")
+    demo.add_argument("--profile", choices=["thigh", "full", "history", "detaljno"], default="history")
+    demo.add_argument("--events-model", type=Path,
+                      default=ROOT / "istrazivanje/Rezultati/modeli/dogadjaji.joblib")
     demo.add_argument("--out", type=Path)
     demo.add_argument("--models", type=Path, default=MODELS)
     args = parser.parse_args()
 
     if args.command == "predict":
-        analyze(args.imu, args.profile, args.models, args.out or REPORTS / "Analize" / args.imu.stem)
+        folder = REPORTS / "Analize"
+        if args.profile == "detaljno":
+            folder = folder / "detaljno"
+        analyze(args.imu, args.profile, args.models, args.out or folder / args.imu.stem, args.events_model)
         return
     if args.command == "report":
         report(args.out, args.roots)

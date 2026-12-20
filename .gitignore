@@ -66,5 +66,6 @@ htmlcov/
 *.log
 *.tmp
 /tmp/
+/istrazivanje/camargo-*/
 /build/
 /dist/

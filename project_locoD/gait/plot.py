@@ -33,19 +33,21 @@ def save(fig, dest):
 def timeline(frame, pred, title, dest):
     time = pred.time_s.to_numpy()
     refer = "truth" in pred
+    colors = COLORS | ({"TURN": "#8e5795"} if "turn_score" in pred else {})
+    names = NAMES | {"TURN": "Okret"}
     fig, axes = plt.subplots(4, 1, figsize=(12, 7), sharex=True,
                              gridspec_kw={"height_ratios": [1.15, 0.85, 1.3, 1.1], "hspace": .36})
     fig.suptitle(title, x=.125, y=.99, ha="left", fontsize=16, fontweight="bold")
-    fig.legend(handles=[Patch(color=c, label=NAMES[k]) for k, c in COLORS.items()],
-               ncol=8, loc="upper left", bbox_to_anchor=(.116, .95), frameon=False,
-               fontsize=9, handlelength=1.2, columnspacing=1.4)
+    fig.legend(handles=[Patch(color=c, label=names[k]) for k, c in colors.items()],
+               ncol=len(colors), loc="upper left", bbox_to_anchor=(.116, .95), frameon=False,
+               fontsize=9, handlelength=1.2, columnspacing=1 if len(colors)>8 else 1.4)
     gyro = frame[channels("thigh")[3:]].to_numpy()
     axes[0].plot(frame.time_s, np.linalg.norm(gyro, axis=1), color=BLUE, lw=1)
     axes[0].set_ylabel("Butina\n‖žiroskop‖", rotation=0, ha="right", va="center", labelpad=16)
     axes[0].axvspan(frame.time_s.iloc[0], time[0], color="#e7ebef")
     series = ["truth", "decision"] if refer else ["decision"]
-    codes = np.array([[list(COLORS).index(k) for k in pred[s]] for s in series])
-    axes[1].imshow(codes, cmap=ListedColormap(list(COLORS.values())), vmin=0, vmax=len(COLORS)-1,
+    codes = np.array([[list(colors).index(k) for k in pred[s]] for s in series])
+    axes[1].imshow(codes, cmap=ListedColormap(list(colors.values())), vmin=0, vmax=len(colors)-1,
                    extent=[time[0], time[-1]+HOP/HZ, len(series)-.5, -.5], aspect="auto",
                    interpolation="nearest")
     axes[1].set_yticks(np.arange(len(series)), ["Oznaka", "Odluka"] if refer else ["Odluka"])

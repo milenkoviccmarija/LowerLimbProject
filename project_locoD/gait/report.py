@@ -27,6 +27,7 @@ def count(v):
 
 
 def trial_report(info, intervals, events, out):
+    names = NAMES | {"TURN": "Okret"}
     warning = ("**Isti fajl je korišćen za obuku. Ovaj prikaz služi samo za demonstraciju.**"
                if info["exact_training_file"] else
                "Identičan fajl nije pronađen u obuci. To samo po sebi ne potvrđuje da je osoba nova.")
@@ -42,12 +43,18 @@ def trial_report(info, intervals, events, out):
              "## Intervali", "", "| Od (s) | Do (s) | Odluka | Medijana nagiba |", "|---:|---:|---|---:|"]
     for row in intervals.itertuples():
         angle = "—" if pd.isna(row.median_slope_deg) else num(row.median_slope_deg) + "°"
-        lines.append(f"| {num(row.start_s, 3)} | {num(row.end_s, 3)} | {NAMES[row.state]} | {angle} |")
+        lines.append(f"| {num(row.start_s, 3)} | {num(row.end_s, 3)} | {names[row.state]} | {angle} |")
     lines += ["", "Nagib je pozitivan uz rampu, negativan niz rampu i po definiciji nula na ravnom. "
               "Za stepenice, ostale aktivnosti, prelaze i nesigurne odluke polje ostaje prazno. "
               "Sigurnost se odnosi na izbor između pet načina hoda, bez procene pouzdanosti detektora prelaza. "
               "Rezultat je namenjen istraživanju.", "",
               "[Odluke](windows.csv) · [Intervali](intervals.csv) · [Prelazi](transitions.csv) · [Poreklo](run.json)"]
+    if info["profile"] == "detaljno":
+        lines += ["", "## Ciklusi leve i desne noge", "",
+                  "[Kontakti pete i odizanja prstiju](dogadjaji.csv) · [Ciklusi](ciklusi.csv) · "
+                  "[Norme ugaonih brzina po fazi od 0 do 100%](faze.csv)", "",
+                  "Oznake gcLeft i gcRight označavaju procenjenu stranu. Ciklus je dostupan tek "
+                  "posle sledećeg kontakta pete iste noge. Skorovi okreta i prelaza nisu kalibrisani."]
     (out / "izvestaj.md").write_text("\n".join(lines) + "\n")
 
 

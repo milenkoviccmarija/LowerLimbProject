@@ -1,5 +1,7 @@
 # LocoD sa dve IMU jedinice
 
+[Zajednički LOSO eksperiment](../istrazivanje/Rezultati/izvestaj.md) poredi svih sedam kombinacija grupa TPDS, KAT i CPO na devet osoba, kao i MLP, SVM, ExtraTrees i XGBoost na istim ulazima. [Pokretanje i metodologija](../istrazivanje/README.md).
+
 [Pregled oba projekta](../README.md) · [Rezultati](Rezultati/prosek.csv) · [Primer 125 ulaza](Rezultati/primer_125_AB17.csv) · [Matrice zabune](Rezultati/detalji)
 
 Novi modul koristi senzore na butini i potkolenici. Izostavljeni su GRFPV, senzor stopala i detektor stajanja. Predikcije imaju smisla samo za aktivni hod. LW je ravno, SA i SD su uspon i silazak na stepenicama, a RA i RD uspon i silazak na rampi. Ovaj modul ne upravlja protezom.

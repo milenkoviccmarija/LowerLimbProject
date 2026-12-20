@@ -1,0 +1,31 @@
+{
+  "input": "levelground_ccw_normal_01_01.mat",
+  "sha256": "0bfa8788f48f37e4a9dd03635deb0a8548a4056be60f52060e8d0d7d0726752d",
+  "model_sha256": {
+    "full.joblib": "42cf617d0f20572aeea553e725b03433de408dc0114402b3383383b39b089e30",
+    "dogadjaji.joblib": "8d14da0b7194c13ed98edfddce5f6f8946ebdd893a2f239a98834cd11daa1bd9"
+  },
+  "profile": "detaljno",
+  "training_subjects": [
+    "AB06",
+    "AB07",
+    "AB08",
+    "AB09",
+    "AB10",
+    "AB11",
+    "AB12",
+    "AB13",
+    "AB14"
+  ],
+  "exact_training_file": false,
+  "sensors": [
+    "thigh",
+    "shank",
+    "foot"
+  ],
+  "samples": 4152,
+  "fs_hz": 200,
+  "windows": 196,
+  "confidence_threshold": 0.75,
+  "temperature": 1.2000000000000002
+}

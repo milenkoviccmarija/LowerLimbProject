@@ -1,4 +1,4 @@
-"""Extract only the Camargo IMU and conditions directories from the public Dropbox share."""
+"""Extract selected Camargo modalities from the public Dropbox share."""
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
@@ -69,7 +69,7 @@ def download(url, dest):
         print(dest, len(files), "files", flush=True)
 
 
-def subject_data(sub, url, root):
+def subject_data(sub, url, root, kinds=("conditions", "imu")):
     if not re.fullmatch(r"AB[0-9]+", sub):
         raise ValueError(sub)
     dates = folders(url)
@@ -81,11 +81,13 @@ def subject_data(sub, url, root):
             if mode not in activities:
                 continue
             modalities = folders(activities[mode])
-            for kind in ("conditions", "imu"):
+            for kind in kinds:
                 download(modalities[kind], root / sub / date / mode / kind)
-    if not list((root / sub).glob("*/*/imu/*.mat")):
-        raise ValueError(f"No data found for {sub}: {list(dates)}")
-    (root / sub / ".complete").touch()
+    for kind in kinds:
+        if not any((root / sub).glob(f"*/*/{kind}/*.mat")):
+            raise ValueError(f"No {kind} data found for {sub}: {list(dates)}")
+    if {"imu", "conditions"} <= set(kinds):
+        (root / sub / ".complete").touch()
 
 
 def main():
@@ -93,11 +95,13 @@ def main():
     parser.add_argument("url", help="Public Camargo folder link (dl=0)")
     parser.add_argument("subjects", nargs="+", help="Subject codes to download, e.g. AB18 AB19")
     parser.add_argument("--output", type=Path, default=Path("Ispitanici/Dodatni"))
+    parser.add_argument("--modalities", nargs="+", choices=["imu", "conditions", "fp", "gcLeft", "gcRight"],
+                        default=["conditions", "imu"])
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     links = folders(args.url)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        jobs = [pool.submit(subject_data, s, links[s], args.output) for s in args.subjects]
+        jobs = [pool.submit(subject_data, s, links[s], args.output, args.modalities) for s in args.subjects]
         for job in jobs:
             job.result()
 

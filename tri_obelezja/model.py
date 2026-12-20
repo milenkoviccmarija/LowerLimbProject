@@ -11,9 +11,9 @@ from .obelezja import trajectories, fit_templates, inputs, HOP, CYCLE, WINDOW
 SEED = 42
 
 
-def load_data(sub, literal=False):
-    audit = pd.read_csv(DATA/f'{sub}.csv')
-    raw = pd.read_parquet(DATA/f'{sub}.parquet')
+def load_data(sub, literal=False, folder=DATA):
+    audit = pd.read_csv(folder/f'{sub}.csv')
+    raw = pd.read_parquet(folder/f'{sub}.parquet')
     signals = []
     frames = []
     for i, f in raw.groupby('trial_id', sort=False):
